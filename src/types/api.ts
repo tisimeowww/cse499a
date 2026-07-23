@@ -1,0 +1,3 @@
+export interface ApiMeta{requestId:string;timestamp:string} export interface PaginationMetadata{page:number;limit:number;total:number;totalPages:number;hasNextPage:boolean;hasPreviousPage:boolean}
+export interface ApiSuccessResponse<T>{success:true;message:string;data:T;meta:ApiMeta} export interface ApiPaginatedResponse<T>{success:true;message:string;data:T[];pagination:PaginationMetadata;meta:ApiMeta}
+export interface ApiErrorDetail{field?:string;message:string} export interface ApiErrorResponse{success:false;error:{code:string;message:string;details?:ApiErrorDetail[]};meta:ApiMeta} export type ApiResponse<T>=ApiSuccessResponse<T>|ApiErrorResponse;

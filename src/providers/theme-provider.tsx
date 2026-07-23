@@ -1,0 +1,2 @@
+import React,{createContext,useContext} from 'react'; import {useColorScheme} from 'react-native'; import {dark,light} from '@/theme'; import {useUIStore} from '@/stores/ui-store';
+const C=createContext(light); export const ThemeProvider=({children}:{children:React.ReactNode})=>{const system=useColorScheme();const selected=useUIStore(s=>s.theme);const isDark=selected==='dark'||(selected==='system'&&system==='dark');return <C.Provider value={isDark?dark:light}>{children}</C.Provider>}; export const useTheme=()=>useContext(C);

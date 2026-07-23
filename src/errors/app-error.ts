@@ -1,0 +1,2 @@
+export class AppError extends Error{constructor(public readonly code:string,message:string,public readonly status?:number,public readonly requestId?:string,public readonly details?:{field?:string;message:string}[]){super(message);this.name='AppError'}}
+export const friendlyError=(error:unknown)=>error instanceof AppError?error.message:'Unable to complete the request. Check your connection and try again.';

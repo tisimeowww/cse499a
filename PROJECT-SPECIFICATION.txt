@@ -1,0 +1,3279 @@
+You are a senior React Native architect, Expo engineer, TypeScript developer, mobile UI/UX designer, and security-conscious application developer.
+
+Build a complete mobile application for my university final-year project.
+
+==================================================
+PROJECT IDENTITY
+==================================================
+
+Application name:
+
+SafeChild AI
+
+Academic project title:
+
+AI-Enhanced Screenless Smart Child Safety Wearable for Bangladesh Using Multimodal Sensor Fusion and Real-Time Safety Status Prediction
+
+Application type:
+
+Guardian-facing child-safety mobile application
+
+The mobile application is NOT the wearable firmware.
+
+The wearable device independently sends GPS, heart-rate, temperature, motion, fall, SOS, tamper, battery, and network information to a Next.js REST API.
+
+The mobile app allows guardians to:
+
+1. Register and authenticate.
+2. Add and manage child profiles.
+3. Pair wearable devices with children.
+4. Monitor children from a central dashboard.
+5. View live or recently reported GPS locations.
+6. View route history.
+7. View heart-rate and temperature history.
+8. View the AI-generated safety status.
+9. Receive emergency alerts.
+10. Acknowledge, resolve, dismiss, or escalate alerts.
+11. Create and manage safe zones.
+12. Manage emergency contacts.
+13. View a child activity timeline.
+14. View wearable health, battery, network, and connection status.
+15. Manage co-guardians.
+16. Manage notification preferences.
+17. Review active sessions and account settings.
+18. Receive push notifications.
+19. Open the correct alert or child screen when a notification is tapped.
+20. Operate gracefully when connectivity is poor.
+
+The system is intended as a child-safety monitoring tool.
+
+It must never claim to provide medical diagnosis.
+
+==================================================
+TECHNOLOGY STACK
+==================================================
+
+Create the app using:
+
+- React Native
+- Expo
+- TypeScript
+- Expo Router
+- React Native StyleSheet
+- TanStack Query for server-state management
+- Zustand for lightweight client-state management
+- React Hook Form
+- Zod
+- Axios or a well-structured Fetch wrapper
+- expo-secure-store
+- expo-notifications
+- expo-device
+- expo-constants
+- expo-linking
+- expo-local-authentication where appropriate
+- expo-location only for guardian-side location features
+- expo-image-picker for child/avatar image selection
+- expo-file-system only where necessary
+- expo-haptics
+- expo-status-bar
+- expo-splash-screen
+- expo-font if custom fonts are used
+- @react-native-community/netinfo
+- react-native-maps
+- react-native-safe-area-context
+- react-native-svg
+- a maintained chart library compatible with Expo
+- date-fns
+- FlashList where large lists benefit from virtualization
+
+Use current Expo-compatible package versions.
+
+Use Expo development builds and EAS Build when native capabilities require them.
+
+Do not use:
+
+- Flutter
+- Next.js for the mobile app
+- Firebase as the main backend
+- Supabase
+- Redux unless absolutely necessary
+- MobX
+- GraphQL
+- local SQLite as the source of truth
+- hardcoded API credentials
+- mock-only screens presented as completed production integrations
+- an embedded web application
+- a full custom native Android or iOS project unless an Expo limitation requires it
+
+Firebase Cloud Messaging may exist indirectly behind Expo push notifications, but Firebase must not be used as the application database or authentication provider.
+
+==================================================
+TARGET PLATFORMS
+==================================================
+
+Support:
+
+- Android
+- iOS
+
+Prioritize Android because the initial target market is Bangladesh.
+
+The app should still have a clean cross-platform implementation.
+
+Support:
+
+- Mobile phones
+- Small and large mobile screens
+- Light mode
+- Dark mode
+- Accessibility font scaling
+- Safe areas
+- Keyboard handling
+- Portrait orientation
+
+Tablet optimization is optional.
+
+==================================================
+BACKEND CONNECTION
+==================================================
+
+The mobile application connects to a separately deployed backend.
+
+Backend technology:
+
+- Next.js App Router API
+- MongoDB Atlas
+- REST endpoints
+- Hosted on Vercel
+
+Base URL environment variable:
+
+EXPO_PUBLIC_API_BASE_URL=https://your-backend.vercel.app/api/v1
+
+Never hardcode the production URL throughout the app.
+
+Create:
+
+src/config/env.ts
+
+Validate required public environment variables.
+
+Example:
+
+EXPO_PUBLIC_API_BASE_URL=
+EXPO_PUBLIC_APP_ENV=development
+EXPO_PUBLIC_ENABLE_MOCK_MODE=false
+EXPO_PUBLIC_GOOGLE_MAPS_API_KEY=
+EXPO_PUBLIC_EAS_PROJECT_ID=
+EXPO_PUBLIC_SENTRY_DSN=
+
+Do not place private server secrets in EXPO_PUBLIC variables.
+
+==================================================
+EXPECTED BACKEND RESPONSE FORMAT
+==================================================
+
+Successful response:
+
+{
+  "success": true,
+  "message": "Human-readable message",
+  "data": {},
+  "meta": {
+    "requestId": "unique-request-id",
+    "timestamp": "ISO-8601 timestamp"
+  }
+}
+
+Paginated response:
+
+{
+  "success": true,
+  "message": "Records retrieved successfully",
+  "data": [],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 100,
+    "totalPages": 5,
+    "hasNextPage": true,
+    "hasPreviousPage": false
+  },
+  "meta": {
+    "requestId": "unique-request-id",
+    "timestamp": "ISO-8601 timestamp"
+  }
+}
+
+Error response:
+
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Validation failed",
+    "details": [
+      {
+        "field": "email",
+        "message": "Invalid email address"
+      }
+    ]
+  },
+  "meta": {
+    "requestId": "unique-request-id",
+    "timestamp": "ISO-8601 timestamp"
+  }
+}
+
+Create strongly typed generic interfaces:
+
+- ApiSuccessResponse<T>
+- ApiPaginatedResponse<T>
+- ApiErrorResponse
+- ApiResponse<T>
+- PaginationMetadata
+- ApiErrorDetail
+
+==================================================
+AUTHENTICATION
+==================================================
+
+The app uses custom backend authentication.
+
+Do not use Clerk, Firebase Authentication, Supabase Auth, or Auth0.
+
+Backend authentication flow:
+
+- Email/password login
+- JWT access token
+- Opaque refresh token
+- Access-token expiration
+- Refresh-token rotation
+- Logout current session
+- Logout all sessions
+- Email verification
+- Forgot password
+- Reset password
+- Change password
+- Current-user profile
+- Session management
+
+Backend endpoints:
+
+POST /auth/register
+POST /auth/login
+POST /auth/refresh
+POST /auth/logout
+POST /auth/logout-all
+POST /auth/verify-email/request
+POST /auth/verify-email/confirm
+POST /auth/forgot-password
+POST /auth/reset-password
+GET /auth/me
+PATCH /auth/change-password
+
+Additional profile endpoints:
+
+GET /users/me
+PATCH /users/me
+DELETE /users/me
+GET /users/me/sessions
+DELETE /users/me/sessions/[sessionId]
+
+==================================================
+TOKEN STORAGE AND SESSION DESIGN
+==================================================
+
+Use expo-secure-store for sensitive authentication tokens.
+
+Store:
+
+- Refresh token
+- Session identifier where needed
+
+Access-token policy:
+
+Preferred implementation:
+
+- Keep the access token in application memory.
+- Restore the authenticated session after app launch by reading the refresh token from SecureStore.
+- Call the refresh endpoint to obtain a fresh access token.
+- Avoid storing the access token in AsyncStorage.
+
+If practical for reliability, the access token may also be stored in SecureStore, but never store tokens in plain AsyncStorage.
+
+Create:
+
+src/services/token-storage.ts
+
+Functions:
+
+- getRefreshToken()
+- setRefreshToken()
+- deleteRefreshToken()
+- getStoredSessionMetadata()
+- setStoredSessionMetadata()
+- clearStoredAuthentication()
+
+Create:
+
+src/stores/auth-store.ts
+
+State:
+
+- user
+- accessToken
+- authStatus
+- isHydrating
+- sessionRestored
+- lastAuthenticationError
+
+Auth status values:
+
+- unknown
+- authenticated
+- unauthenticated
+- refreshing
+- locked
+
+Actions:
+
+- setAuthenticatedSession()
+- updateAccessToken()
+- updateUser()
+- clearSession()
+- setHydrating()
+- setAuthStatus()
+
+==================================================
+API CLIENT
+==================================================
+
+Create:
+
+src/services/api/client.ts
+
+Requirements:
+
+1. Use one centralized API client.
+2. Attach Authorization: Bearer ACCESS_TOKEN.
+3. Attach Accept: application/json.
+4. Attach Content-Type: application/json when appropriate.
+5. Attach X-Client-Platform.
+6. Attach X-App-Version.
+7. Attach X-Request-ID using a random UUID.
+8. Set a reasonable timeout.
+9. Parse the standard backend response format.
+10. Convert backend errors into typed app errors.
+11. Never show raw stack traces.
+12. Redact tokens from logs.
+13. Support request cancellation.
+14. Support multipart uploads if avatar uploading is added.
+15. Handle unreliable mobile networks.
+
+Implement automatic token refresh:
+
+- When a request receives a 401 caused by an expired access token, call /auth/refresh.
+- Allow only one refresh request at a time.
+- Queue requests that fail during token refresh.
+- Retry queued requests after refresh succeeds.
+- Do not create an infinite refresh loop.
+- If refresh fails, clear authentication and redirect to login.
+- Do not refresh when the failing endpoint is itself /auth/login, /auth/register, or /auth/refresh.
+- Persist the newly rotated refresh token securely.
+
+Create typed modules:
+
+src/services/api/auth-api.ts
+src/services/api/user-api.ts
+src/services/api/children-api.ts
+src/services/api/devices-api.ts
+src/services/api/dashboard-api.ts
+src/services/api/telemetry-api.ts
+src/services/api/location-api.ts
+src/services/api/geofence-api.ts
+src/services/api/safety-api.ts
+src/services/api/alerts-api.ts
+src/services/api/timeline-api.ts
+src/services/api/notifications-api.ts
+src/services/api/emergency-contacts-api.ts
+
+Do not put every request in one huge file.
+
+==================================================
+APPLICATION ARCHITECTURE
+==================================================
+
+Use a feature-based architecture.
+
+Suggested structure:
+
+app/
+  _layout.tsx
+  index.tsx
+
+  (public)/
+    _layout.tsx
+    welcome.tsx
+    login.tsx
+    register.tsx
+    forgot-password.tsx
+    reset-password.tsx
+    verify-email.tsx
+
+  (onboarding)/
+    _layout.tsx
+    guardian-profile.tsx
+    add-child.tsx
+    pair-device.tsx
+    notification-permission.tsx
+    complete.tsx
+
+  (app)/
+    _layout.tsx
+
+    (tabs)/
+      _layout.tsx
+      index.tsx
+      map.tsx
+      alerts.tsx
+      timeline.tsx
+      profile.tsx
+
+    children/
+      index.tsx
+      create.tsx
+      [childId]/
+        _layout.tsx
+        index.tsx
+        live-location.tsx
+        route-history.tsx
+        health.tsx
+        safety.tsx
+        timeline.tsx
+        safe-zones.tsx
+        emergency-contacts.tsx
+        guardians.tsx
+        device.tsx
+        edit.tsx
+
+    alerts/
+      [alertId].tsx
+
+    devices/
+      index.tsx
+      pair.tsx
+      [deviceId]/
+        index.tsx
+        settings.tsx
+        commands.tsx
+
+    notifications/
+      index.tsx
+      preferences.tsx
+
+    account/
+      edit-profile.tsx
+      security.tsx
+      sessions.tsx
+      change-password.tsx
+      delete-account.tsx
+      about.tsx
+      privacy.tsx
+      help.tsx
+
+src/
+  components/
+    common/
+    forms/
+    feedback/
+    layout/
+    navigation/
+    charts/
+    maps/
+    child/
+    alerts/
+    device/
+    safety/
+
+  constants/
+  config/
+  hooks/
+  services/
+  stores/
+  schemas/
+  types/
+  theme/
+  utils/
+  providers/
+  features/
+    auth/
+    dashboard/
+    children/
+    devices/
+    alerts/
+    location/
+    health/
+    safety/
+    timeline/
+    geofences/
+    notifications/
+    account/
+
+assets/
+  images/
+  icons/
+  fonts/
+
+tests/
+  unit/
+  integration/
+  components/
+
+Do not create empty folders without a reason.
+
+==================================================
+APP NAVIGATION
+==================================================
+
+Use Expo Router.
+
+Navigation states:
+
+1. Splash/loading state
+2. Unauthenticated public routes
+3. Authenticated but onboarding-incomplete routes
+4. Fully authenticated application
+5. Account suspended or disabled state
+6. Offline state where cached information remains viewable
+
+Root route behavior:
+
+- Wait for SecureStore session hydration.
+- Avoid briefly showing the login screen before session restoration finishes.
+- If there is no refresh token, navigate to welcome/login.
+- If the refresh succeeds and onboarding is complete, open the dashboard.
+- If onboarding is incomplete, continue onboarding.
+- Handle deep links from push notifications.
+- Handle password-reset and email-verification links.
+
+Create reusable route guards rather than placing duplicate redirect logic on every screen.
+
+==================================================
+CORE APP DESIGN
+==================================================
+
+The app should look:
+
+- Modern
+- Calm
+- Trustworthy
+- Safety-oriented
+- Premium but not decorative
+- Appropriate for an academic prototype and a real guardian app
+
+Do not make it look like:
+
+- A gaming app
+- A cryptocurrency dashboard
+- A hospital ICU application
+- A childish cartoon interface
+- A generic admin dashboard
+- A clone of WHOOP
+
+Use WHOOP only as inspiration for the concept of a screenless wearable, not for copying branding or visual assets.
+
+==================================================
+DESIGN SYSTEM
+==================================================
+
+Create a reusable design system.
+
+Primary color:
+
+Deep blue associated with trust and technology.
+
+Suggested light theme:
+
+- Primary: #2563EB
+- Primary dark: #1D4ED8
+- Secondary: #0F766E
+- Background: #F7F9FC
+- Surface: #FFFFFF
+- Text primary: #111827
+- Text secondary: #6B7280
+- Border: #E5E7EB
+- Success: #16A34A
+- Warning: #D97706
+- Alert: #EA580C
+- Emergency: #DC2626
+- Info: #0284C7
+
+Suggested dark theme:
+
+- Background: #0B1220
+- Surface: #111827
+- Elevated surface: #172033
+- Text primary: #F9FAFB
+- Text secondary: #AAB4C3
+- Border: #263248
+
+Safety status colors:
+
+SAFE:
+Green
+
+WARNING:
+Amber
+
+ALERT:
+Orange
+
+EMERGENCY:
+Red
+
+Do not rely only on color.
+
+Always combine:
+
+- Color
+- Icon
+- Text label
+- Accessible description
+
+Create:
+
+src/theme/colors.ts
+src/theme/spacing.ts
+src/theme/typography.ts
+src/theme/radius.ts
+src/theme/shadows.ts
+src/theme/index.ts
+
+Spacing scale:
+
+4, 8, 12, 16, 20, 24, 32, 40
+
+Radius:
+
+- Small: 8
+- Medium: 12
+- Large: 16
+- Card: 20
+- Pill: 999
+
+Use system fonts unless a carefully chosen Expo-compatible font materially improves the app.
+
+==================================================
+REUSABLE COMPONENTS
+==================================================
+
+Create polished reusable components:
+
+- AppScreen
+- SafeAreaScreen
+- AppHeader
+- BackHeader
+- SectionHeader
+- AppText
+- AppButton
+- IconButton
+- TextButton
+- AppInput
+- PasswordInput
+- PhoneInput
+- SearchInput
+- AppCard
+- InfoCard
+- StatusCard
+- MetricCard
+- ChildCard
+- AlertCard
+- TimelineItem
+- DeviceStatusCard
+- BatteryIndicator
+- SignalIndicator
+- SafetyStatusBadge
+- SeverityBadge
+- OnlineStatusBadge
+- Avatar
+- EmptyState
+- ErrorState
+- OfflineBanner
+- LoadingState
+- SkeletonCard
+- FullScreenLoader
+- ConfirmationDialog
+- BottomSheet
+- FormError
+- Toast
+- Chip
+- SegmentedControl
+- FilterSheet
+- DateRangePicker abstraction
+- PullToRefresh wrapper
+- PaginationFooter
+- ChartCard
+- MapMarker
+- GeofenceOverlay
+- EmergencyActionButton
+- LastUpdatedText
+- DisclaimerBox
+
+Every component must support:
+
+- TypeScript props
+- Accessibility labels
+- Light and dark themes
+- Disabled state where applicable
+- Loading state where applicable
+- Reasonable touch targets
+
+==================================================
+PUBLIC AND AUTHENTICATION SCREENS
+==================================================
+
+1. Splash Screen
+
+Show:
+
+- SafeChild AI logo
+- Minimal loading indicator
+- Calm brand background
+
+Do not keep the splash screen visible longer than needed.
+
+2. Welcome Screen
+
+Show:
+
+- Project name
+- Short value statement
+- Illustration representing child, wearable, cloud, AI, and guardian
+- Sign In button
+- Create Account button
+- Privacy note
+
+Value statement:
+
+“Intelligent safety monitoring for the moments that matter.”
+
+3. Login Screen
+
+Fields:
+
+- Email
+- Password
+- Show/hide password
+- Remembered secure session behavior
+- Forgot password
+- Login button
+
+States:
+
+- Normal
+- Validation errors
+- Invalid credentials
+- Account locked
+- Account pending verification
+- Account suspended
+- No internet
+- Loading
+
+4. Registration Screen
+
+Fields:
+
+- Full name
+- Email
+- Bangladesh/international phone number
+- Password
+- Confirm password
+- Accept privacy and terms checkbox
+
+Password indicators:
+
+- Minimum length
+- Uppercase
+- Lowercase
+- Number
+- Special character
+
+Do not falsely claim terms are legally complete if only placeholders are provided.
+
+5. Forgot Password
+
+- Email input
+- Neutral success response
+- Resend countdown
+- Link back to login
+
+6. Reset Password
+
+- Token from deep link
+- New password
+- Confirm password
+- Success screen
+- Navigate to login
+
+7. Email Verification
+
+- Verification status
+- Resend verification
+- Open deep link verification
+- Retry
+- Continue after success
+
+==================================================
+ONBOARDING
+==================================================
+
+Create a short step-by-step onboarding flow.
+
+Step 1:
+Guardian profile confirmation
+
+Step 2:
+Add first child
+
+Step 3:
+Pair wearable device or skip temporarily
+
+Step 4:
+Enable notifications
+
+Step 5:
+Completion
+
+Display progress without making onboarding feel long.
+
+Allow appropriate skipping:
+
+- Pairing can be skipped.
+- Push permission can be postponed.
+- Child creation may be required before the main dashboard, depending on app state.
+
+==================================================
+MAIN TAB NAVIGATION
+==================================================
+
+Use five bottom tabs:
+
+1. Home
+2. Map
+3. Alerts
+4. Timeline
+5. Profile
+
+Icons must have active and inactive states.
+
+Show an unread alert badge on Alerts.
+
+Home should be the default tab.
+
+Do not overcrowd the bottom navigation.
+
+==================================================
+HOME DASHBOARD
+==================================================
+
+Backend endpoint:
+
+GET /dashboard
+
+Additional endpoints:
+
+GET /dashboard/summary
+GET /dashboard/map
+GET /dashboard/recent-activity
+
+The dashboard should include:
+
+1. Guardian greeting
+
+Example:
+
+“Good morning, Rahim”
+
+2. Overall system summary
+
+- Total children
+- Active devices
+- Offline devices
+- Open alerts
+- Critical alerts
+
+3. Child selector
+
+If there is one child:
+Show the child directly.
+
+If multiple children:
+Provide horizontal child cards or a selector.
+
+4. Current child safety card
+
+Show:
+
+- Child name
+- Profile image
+- AI status
+- Safety score
+- Confidence where meaningful
+- Last evaluated time
+- Short status explanation
+
+Example:
+
+SAFE
+Safety score: 92/100
+“No concerning signals detected.”
+
+5. Current location summary
+
+- Area or address if available
+- Coordinates as secondary information
+- Last updated time
+- Accuracy
+- Open Map button
+
+6. Current health indicators
+
+- Latest heart rate
+- Latest temperature
+- Motion/fall status
+
+Include:
+
+“For safety monitoring only. Not a medical diagnosis.”
+
+7. Device status
+
+- Online/offline
+- Battery percentage
+- Charging
+- Signal strength
+- Network type
+- Last seen
+- Firmware version where useful
+
+8. Active alert section
+
+- Highest priority first
+- Critical alerts visually prominent
+- View all alerts
+
+9. Recent timeline
+
+- Last five meaningful events
+- View full timeline
+
+10. Quick actions
+
+- Live Location
+- Call Emergency Contact
+- Add Safe Zone
+- Pair Device
+- View Alerts
+
+Use pull-to-refresh.
+
+Use skeleton loading instead of only a spinner.
+
+Show stale-data indicators when cached information is old.
+
+==================================================
+CHILD MANAGEMENT
+==================================================
+
+Backend endpoints:
+
+POST /children
+GET /children
+GET /children/[childId]
+PATCH /children/[childId]
+DELETE /children/[childId]
+GET /children/[childId]/summary
+GET /children/[childId]/current-status
+
+Child fields:
+
+- Full name
+- Nickname
+- Date of birth
+- Gender
+- Blood group
+- Profile photo
+- Medical notes
+- Allergies
+- Medications
+- School name
+- School address
+
+Create:
+
+1. Children List
+2. Add Child
+3. Child Details
+4. Edit Child
+5. Archive/Delete Child confirmation
+
+Do not display all sensitive medical information on the dashboard.
+
+Place sensitive details under a clearly labeled private information area.
+
+Show privacy guidance before saving sensitive information.
+
+Use proper date selection for date of birth.
+
+Calculate age locally for display, but treat backend data as authoritative.
+
+==================================================
+CHILD OVERVIEW SCREEN
+==================================================
+
+Route:
+
+/children/[childId]
+
+Create a complete child overview screen containing:
+
+- Child header
+- Safety status card
+- Live location preview
+- Latest health values
+- Active wearable status
+- Active alerts
+- Current safe-zone state
+- Recent activity
+- Navigation shortcuts
+
+Shortcuts:
+
+- Live Location
+- Route History
+- Health
+- AI Safety
+- Timeline
+- Safe Zones
+- Emergency Contacts
+- Guardians
+- Device
+
+==================================================
+LIVE LOCATION AND MAP
+==================================================
+
+Backend endpoints:
+
+GET /children/[childId]/locations/latest
+GET /dashboard/map
+
+Use react-native-maps.
+
+Live Location screen should show:
+
+- Child marker
+- Child profile marker where possible
+- GPS accuracy circle
+- Safe-zone overlays
+- Last updated timestamp
+- Online/offline status
+- Current speed if available
+- Address or area name if available
+- Center-on-child button
+- Recenter button
+- Map type selector if necessary
+- Open external navigation option
+- Refresh button
+
+Do not claim true continuous live tracking when the backend only provides periodic updates.
+
+Label it accurately:
+
+- “Latest Location”
+- “Updated 45 seconds ago”
+- “Live” only when reports are recent according to a configurable threshold
+
+When data is old, show:
+
+“Location may be outdated.”
+
+Location privacy:
+
+- Do not show another child’s coordinates without authorization.
+- Do not log exact coordinates in analytics or debug logs.
+- Avoid placing exact coordinates in crash reports.
+
+==================================================
+ROUTE HISTORY
+==================================================
+
+Backend endpoint:
+
+GET /children/[childId]/locations/route
+
+Query parameters:
+
+- from
+- to
+- simplify
+- maximumPoints
+
+Features:
+
+- Date selector
+- Time-range selector
+- Map polyline
+- Start marker
+- End marker
+- Significant event markers
+- Safe-zone entry and exit markers
+- Route distance if returned or safely calculated
+- Playback timeline as an optional enhancement
+- Empty state
+- GPS-gap indicators
+- Accuracy warning
+
+Do not fabricate route points between large GPS gaps.
+
+==================================================
+GUARDIAN MAP TAB
+==================================================
+
+The main Map tab should show all authorized children.
+
+For each child:
+
+- Marker
+- Name
+- Safety status
+- Last updated
+- Battery
+- Device online status
+
+Provide:
+
+- Child filter
+- Status filter
+- Fit all markers
+- Open child location screen
+
+If no child has location data, show a helpful empty state.
+
+==================================================
+HEALTH MONITORING
+==================================================
+
+Backend endpoints:
+
+GET /children/[childId]/health/latest
+GET /children/[childId]/health/history
+GET /children/[childId]/health/summary
+
+Display:
+
+- Latest heart rate
+- Heart-rate trend
+- Latest temperature
+- Temperature trend
+- Minimum
+- Maximum
+- Average
+- Fall count
+- SOS count
+- Data completeness
+- Date range
+
+Filters:
+
+- Today
+- 7 days
+- 30 days
+- Custom
+
+Charts:
+
+- Line chart for heart rate
+- Line chart for temperature
+- Event markers for falls and SOS
+- Accessible chart summaries
+
+Required disclaimer:
+
+“This information is provided for safety monitoring and is not a medical diagnosis.”
+
+Never display unsupported medical conclusions such as:
+
+- Heart disease
+- Fever diagnosis
+- Panic attack diagnosis
+- Medical emergency diagnosis
+
+Use language such as:
+
+- “Above configured safety range”
+- “Below configured safety range”
+- “Unusual compared with recent readings”
+- “Guardian review recommended”
+
+==================================================
+AI SAFETY SCREEN
+==================================================
+
+Backend endpoints:
+
+GET /children/[childId]/safety/latest
+GET /children/[childId]/safety/history
+GET /children/[childId]/safety/summary
+
+Display:
+
+- Current safety status
+- Safety score from 0 to 100
+- Confidence
+- Evaluation time
+- Evaluation method
+- Model name and version where appropriate
+- Contributing factors
+- Recommended action
+- Status history chart or list
+- Explanation of status categories
+
+Statuses:
+
+SAFE
+WARNING
+ALERT
+EMERGENCY
+
+Suggested descriptions:
+
+SAFE:
+No concerning combination of signals detected.
+
+WARNING:
+One or more signals require guardian attention.
+
+ALERT:
+Significant safety concern detected.
+
+EMERGENCY:
+Immediate guardian response is recommended.
+
+Do not present AI output as guaranteed truth.
+
+Include:
+
+“AI status is an assistance tool and should be reviewed together with the child’s real-world situation.”
+
+Contributing factors can include:
+
+- Fall detected
+- SOS pressed
+- Geofence exit
+- Abnormal heart-rate range
+- Temperature outside configured range
+- Tamper detected
+- Device removed
+- Device offline
+- Low battery
+- Route deviation
+- Multiple combined risks
+
+Provide understandable explanations rather than exposing raw model features only.
+
+==================================================
+ALERTS
+==================================================
+
+Backend endpoints:
+
+GET /alerts
+GET /alerts/[alertId]
+POST /alerts/[alertId]/acknowledge
+POST /alerts/[alertId]/resolve
+POST /alerts/[alertId]/dismiss
+POST /alerts/[alertId]/escalate
+GET /alerts/[alertId]/events
+
+Alert types:
+
+- SOS
+- Fall
+- Abnormal heart rate
+- High temperature
+- Low temperature
+- Geofence exit
+- Geofence entry
+- Route deviation
+- Tamper detected
+- Device removed
+- Device offline
+- Low battery
+- Safety status changed
+- Combined risk
+
+Severity:
+
+- Info
+- Low
+- Medium
+- High
+- Critical
+
+Status:
+
+- Open
+- Acknowledged
+- Resolved
+- Dismissed
+- Escalated
+
+==================================================
+ALERTS LIST SCREEN
+==================================================
+
+Features:
+
+- Open alerts first
+- Critical and high severity priority
+- Search where useful
+- Filter by child
+- Filter by severity
+- Filter by type
+- Filter by status
+- Filter by date
+- Pull-to-refresh
+- Pagination or infinite scrolling
+- Unread indicator
+- Empty states
+
+Each AlertCard should show:
+
+- Alert icon
+- Alert title
+- Child
+- Severity
+- Status
+- Time
+- Location summary if available
+- One-line description
+
+Critical alerts should be clearly visible but avoid excessive animation.
+
+Use subtle haptic feedback when a critical alert opens.
+
+==================================================
+ALERT DETAIL SCREEN
+==================================================
+
+Show:
+
+- Alert title
+- Severity
+- Status
+- Child
+- Created time
+- Location
+- Map preview
+- Sensor snapshot
+- Contributing factors
+- Safety assessment
+- Alert event history
+- Notification delivery attempts if appropriate
+- Acknowledged-by information
+- Resolution information
+
+Actions based on status and permission:
+
+- Acknowledge
+- Resolve
+- Escalate
+- Dismiss
+
+Require confirmation for dismissing critical alerts.
+
+Acknowledge form:
+
+- Optional note
+
+Resolve form:
+
+- Required or strongly encouraged resolution note
+
+Escalate action:
+
+- Confirmation
+- Explain who may be contacted
+
+Do not silently mark an alert as resolved by merely opening it.
+
+==================================================
+EMERGENCY MODE
+==================================================
+
+For SOS and critical alerts, create a focused emergency presentation.
+
+Emergency screen or modal should show:
+
+- Child name and photo
+- Alert type
+- Latest location
+- Last reported time
+- Call child/assigned contact where applicable
+- Call primary emergency contact
+- Open map
+- Acknowledge
+- Escalate
+- Resolve only after confirmation
+
+Use:
+
+- Strong red accent
+- Large readable actions
+- Minimal distraction
+- Haptic feedback
+
+Do not automatically call a phone number without explicit guardian action.
+
+Do not automatically contact police or emergency services unless a formally configured backend workflow exists.
+
+==================================================
+SAFE ZONES / GEOFENCES
+==================================================
+
+Backend endpoints:
+
+POST /children/[childId]/geofences
+GET /children/[childId]/geofences
+GET /children/[childId]/geofences/[geofenceId]
+PATCH /children/[childId]/geofences/[geofenceId]
+DELETE /children/[childId]/geofences/[geofenceId]
+POST /children/[childId]/geofences/[geofenceId]/activate
+POST /children/[childId]/geofences/[geofenceId]/deactivate
+GET /children/[childId]/geofence-status
+
+Support:
+
+- Circular safe zones in the primary UI
+- Polygon support only if the backend and map editor are stable
+
+Create Safe Zone form:
+
+- Name
+- Description
+- Select map location
+- Radius slider/input
+- Active/inactive
+- Alert on entry
+- Alert on exit
+- Schedule enabled
+- Days of week
+- Start time
+- End time
+- Time zone
+
+Suggested presets:
+
+- Home
+- School
+- Coaching Center
+- Relative’s Home
+- Playground
+- Custom
+
+Map interaction:
+
+- Search location
+- Long press to select center
+- Drag marker
+- Adjust radius
+- Show radius circle
+
+Safe-zone list should show:
+
+- Name
+- Active status
+- Child’s current state
+- Entry/exit alert settings
+- Schedule
+- Edit
+- Activate/deactivate
+- Delete
+
+Explain:
+
+“Alerts are generated when a confirmed boundary transition is detected, subject to GPS accuracy and schedule settings.”
+
+==================================================
+TIMELINE
+==================================================
+
+Backend endpoint:
+
+GET /children/[childId]/timeline
+
+Main Timeline tab:
+
+- Show combined activity from all authorized children.
+- Group by date.
+- Allow child filter.
+- Allow event-type filter.
+- Allow severity filter.
+
+Child Timeline screen:
+
+- Show only selected child.
+
+Timeline event types:
+
+- Location update
+- Safe-zone entry
+- Safe-zone exit
+- Alert created
+- Alert acknowledged
+- Alert resolved
+- Safety status changed
+- Device connected
+- Device disconnected
+- Battery low
+- SOS pressed
+- Fall detected
+- Profile updated
+
+Do not display every telemetry record.
+
+Use meaningful events only.
+
+Each event should show:
+
+- Icon
+- Title
+- Description
+- Child
+- Time
+- Severity
+- Related action where applicable
+
+==================================================
+WEARABLE DEVICE MANAGEMENT
+==================================================
+
+Backend endpoints:
+
+GET /devices
+GET /devices/[deviceId]
+POST /devices/[deviceId]/pairing-code
+POST /devices/pair
+POST /devices/[deviceId]/unpair
+GET /devices/[deviceId]/status
+GET /devices/[deviceId]/configuration
+PATCH /devices/[deviceId]/configuration
+POST /devices/[deviceId]/commands
+GET /devices/[deviceId]/commands
+
+==================================================
+DEVICE PAIRING FLOW
+==================================================
+
+Create two supported pairing methods:
+
+1. Enter six-digit pairing code
+2. Scan QR code as an optional enhancement
+
+Use an Expo-compatible camera/barcode-scanning solution if QR scanning is implemented.
+
+Pairing form:
+
+- Pairing code
+- Select child
+- Friendly device name
+
+Flow:
+
+1. Guardian selects child.
+2. Guardian enters pairing code or scans QR.
+3. App sends pairing request.
+4. Show progress.
+5. On success, show device details.
+6. Refresh dashboard and child information.
+7. On failure, explain:
+   - Invalid code
+   - Expired code
+   - Too many attempts
+   - Already paired device
+   - Unauthorized child
+   - Network issue
+
+Never store the wearable’s raw secret in the guardian app.
+
+==================================================
+DEVICE DETAIL SCREEN
+==================================================
+
+Show:
+
+- Device name
+- Paired child
+- Device ID partially masked where appropriate
+- Online/offline
+- Last seen
+- Battery
+- Charging status
+- Signal strength
+- Network type
+- Firmware version
+- Hardware version
+- Last telemetry
+- Last location update
+- Sensor capabilities
+- Configuration
+
+Actions:
+
+- Rename device
+- Edit reporting settings
+- Request current location
+- Request device status
+- Temporarily increase tracking frequency
+- Restore normal tracking
+- Unpair device
+
+High-risk actions require confirmation.
+
+Do not expose admin-only actions such as blocking or secret rotation unless the authenticated role supports them.
+
+==================================================
+DEVICE CONFIGURATION
+==================================================
+
+Configuration fields:
+
+- Telemetry interval
+- Location interval
+- Emergency interval
+- Heart-rate safety range
+- Temperature safety range
+- Fall-detection enabled
+- Tamper-detection enabled
+
+Display warnings:
+
+- More frequent reporting may reduce battery life.
+- Safety ranges are monitoring thresholds, not medical settings.
+
+Validate all fields before sending.
+
+==================================================
+DEVICE COMMANDS
+==================================================
+
+Show command history:
+
+- Command type
+- Status
+- Created time
+- Delivered time
+- Acknowledged time
+- Failure reason
+
+Command statuses:
+
+- Pending
+- Delivered
+- Acknowledged
+- Failed
+- Expired
+
+Do not imply a command succeeded until the backend confirms acknowledgment.
+
+==================================================
+EMERGENCY CONTACTS
+==================================================
+
+Backend endpoints:
+
+POST /children/[childId]/emergency-contacts
+GET /children/[childId]/emergency-contacts
+PATCH /children/[childId]/emergency-contacts/[contactId]
+DELETE /children/[childId]/emergency-contacts/[contactId]
+POST /children/[childId]/emergency-contacts/reorder
+
+Fields:
+
+- Name
+- Relationship
+- Phone
+- Email
+- Priority
+- Receive push
+- Receive SMS
+- Receive email
+- Active
+
+Features:
+
+- Add
+- Edit
+- Delete
+- Reorder priority
+- Call contact
+- Send message
+- Mark primary
+
+Confirm before deleting the primary contact.
+
+Use native phone linking only after guardian action.
+
+==================================================
+CO-GUARDIANS
+==================================================
+
+Backend endpoints:
+
+POST /children/[childId]/guardians
+PATCH /children/[childId]/guardians/[userId]
+DELETE /children/[childId]/guardians/[userId]
+
+Permissions:
+
+- View location
+- View health
+- Receive alerts
+- Acknowledge alerts
+- Manage geofences
+
+Create:
+
+- Guardians list
+- Invite guardian form
+- Permission editor
+- Remove access confirmation
+
+Clearly distinguish:
+
+- Primary guardian
+- Co-guardian
+
+A co-guardian must not see actions not permitted by the backend.
+
+The app must still rely on backend authorization rather than only hiding buttons.
+
+==================================================
+PUSH NOTIFICATIONS
+==================================================
+
+Use expo-notifications.
+
+Create:
+
+src/services/notifications/notification-service.ts
+
+Responsibilities:
+
+1. Check whether the device is physical.
+2. Request permission at an appropriate moment.
+3. Obtain the Expo push token.
+4. Send the token to:
+   POST /notifications/register-device
+5. Store local registration state.
+6. Listen for notifications received in the foreground.
+7. Listen for notification taps.
+8. Deep link to the correct screen.
+9. Update the alerts and notification caches.
+10. Handle token changes by re-registering.
+11. Configure Android notification channels.
+12. Support badge counts.
+13. Remove listeners on cleanup.
+
+Registration input:
+
+{
+  "platform": "android",
+  "pushToken": "ExpoPushToken[...]",
+  "deviceName": "Samsung S24 Ultra",
+  "appVersion": "1.0.0"
+}
+
+Notification data payload examples:
+
+{
+  "type": "alert",
+  "alertId": "...",
+  "childId": "...",
+  "severity": "critical"
+}
+
+{
+  "type": "device_offline",
+  "deviceId": "...",
+  "childId": "..."
+}
+
+{
+  "type": "safe_zone_exit",
+  "alertId": "...",
+  "childId": "..."
+}
+
+Deep-link behavior:
+
+- Alert notification → /alerts/[alertId]
+- Child status notification → /children/[childId]/safety
+- Device notification → /devices/[deviceId]
+- Geofence notification → /children/[childId]/safe-zones
+
+If the user is logged out:
+
+- Preserve the pending deep link.
+- Ask the user to log in.
+- Open the intended screen after successful login if still authorized.
+
+Foreground critical notification:
+
+- Show an in-app alert banner.
+- Use appropriate haptic feedback.
+- Refresh alert queries.
+
+Do not rely on push notifications as the only way to discover alerts.
+
+Refresh server data when the app resumes.
+
+==================================================
+IN-APP NOTIFICATIONS
+==================================================
+
+Backend endpoints:
+
+GET /notifications
+GET /notifications/unread-count
+POST /notifications/[notificationId]/read
+POST /notifications/read-all
+DELETE /notifications/[notificationId]
+
+Create a notification center with:
+
+- Unread/read state
+- Alert icon
+- Title
+- Body
+- Time
+- Child
+- Related navigation
+- Mark read
+- Mark all read
+- Delete
+
+Do not confuse system push notifications with backend notification records.
+
+==================================================
+NOTIFICATION PREFERENCES
+==================================================
+
+Backend endpoints:
+
+GET /notification-preferences
+PATCH /notification-preferences
+
+Settings:
+
+- Push enabled
+- SMS enabled
+- Email enabled
+- Quiet hours
+- SOS alerts
+- Fall alerts
+- Heart-rate alerts
+- Temperature alerts
+- Geofence alerts
+- Tamper alerts
+- Low-battery alerts
+- Offline alerts
+
+Critical SOS behavior:
+
+Explain that some critical notifications may override quiet-hour preferences depending on backend policy.
+
+Do not claim to override operating-system Do Not Disturb unless that capability is actually implemented and permitted.
+
+==================================================
+PROFILE TAB
+==================================================
+
+Show:
+
+- Guardian avatar
+- Full name
+- Email
+- Phone
+- Email verification status
+- Role
+
+Sections:
+
+Children and devices:
+- Manage children
+- Manage devices
+
+Notifications:
+- Notification center
+- Preferences
+
+Account:
+- Edit profile
+- Security
+- Active sessions
+- Change password
+
+Application:
+- Theme
+- Language
+- Help
+- About
+- Privacy
+
+Session:
+- Logout
+- Logout all devices
+
+Danger zone:
+- Delete account
+
+==================================================
+EDIT PROFILE
+==================================================
+
+Backend:
+
+PATCH /users/me
+
+Fields:
+
+- Full name
+- Phone
+- Preferred language
+- Time zone
+- Avatar
+
+Use image picker for avatar selection.
+
+If the backend has no upload endpoint yet:
+
+- Keep avatar upload behind a feature flag.
+- Support avatar URL input only in development.
+- Do not pretend local image selection has uploaded successfully.
+- Clearly document the required backend upload integration.
+
+==================================================
+SECURITY SETTINGS
+==================================================
+
+Features:
+
+- Change password
+- Biometric app lock
+- Active sessions
+- Logout all sessions
+- Email verification
+- Account status
+
+Biometric lock:
+
+Use expo-local-authentication.
+
+Important distinction:
+
+Biometric lock protects opening the locally authenticated app.
+
+It does not replace backend authentication.
+
+Provide fallback to device PIN/passcode behavior where supported.
+
+Do not store the user’s password.
+
+==================================================
+ACTIVE SESSIONS
+==================================================
+
+Backend:
+
+GET /users/me/sessions
+DELETE /users/me/sessions/[sessionId]
+
+Show:
+
+- Device name
+- User agent summary
+- Last used
+- Created time
+- Current session indicator
+- Revoke button
+
+Confirm before revoking another session.
+
+==================================================
+ACCOUNT DELETION
+==================================================
+
+Backend:
+
+DELETE /users/me
+
+Require:
+
+- Password confirmation
+- Explicit typed confirmation such as DELETE
+- Warning about loss of access
+- Explanation of data-retention limitations
+
+After success:
+
+- Clear SecureStore
+- Clear cached data
+- Clear Zustand stores
+- Reset navigation
+- Return to welcome screen
+
+==================================================
+OFFLINE AND POOR-CONNECTION SUPPORT
+==================================================
+
+Use NetInfo.
+
+Create:
+
+src/providers/network-provider.tsx
+
+Features:
+
+- Detect online/offline
+- Show global offline banner
+- Keep recently fetched read-only data visible
+- Mark cached data as possibly outdated
+- Retry failed safe GET requests when connectivity returns
+- Do not automatically retry dangerous mutation requests without idempotency protection
+- Queue only carefully selected low-risk mutations if implemented
+- Never show a successful state until the backend confirms it
+
+Safe candidates for manual retry:
+
+- Profile update
+- Alert acknowledgment
+- Notification read status
+
+High-risk actions should require explicit retry:
+
+- Device pairing
+- Device unpairing
+- Alert resolution
+- Emergency escalation
+- Account deletion
+
+==================================================
+TANSTACK QUERY
+==================================================
+
+Use TanStack Query for all server state.
+
+Create query-key factories:
+
+- authKeys
+- dashboardKeys
+- childrenKeys
+- deviceKeys
+- alertKeys
+- locationKeys
+- healthKeys
+- safetyKeys
+- timelineKeys
+- geofenceKeys
+- notificationKeys
+
+Examples:
+
+childrenKeys.all
+childrenKeys.detail(childId)
+childrenKeys.summary(childId)
+alertsKeys.list(filters)
+alertsKeys.detail(alertId)
+locationsKeys.latest(childId)
+locationsKeys.route(childId, range)
+
+Set reasonable stale times:
+
+- Dashboard: short
+- Latest location: very short while screen is active
+- Static profile: longer
+- Alerts: short
+- Historical health: moderate
+- Safe zones: moderate
+
+Polling:
+
+- Poll latest location only while the relevant screen is focused.
+- Poll more frequently during an active emergency.
+- Stop polling when the app is backgrounded.
+- Use push notifications plus foreground refresh.
+- Do not poll every endpoint continuously.
+
+On mutations:
+
+- Perform safe optimistic updates only where rollback is straightforward.
+- Prefer backend-confirmed updates for critical safety actions.
+- Invalidate related query keys.
+
+==================================================
+ZUSTAND STORES
+==================================================
+
+Use Zustand only for client state such as:
+
+auth-store:
+- User
+- Access token
+- Authentication state
+
+ui-store:
+- Theme
+- Selected child
+- Dismissed local banners
+- Pending deep link
+
+emergency-store:
+- Active emergency modal state
+- Local acknowledgment draft
+
+Do not duplicate server data in Zustand when TanStack Query already owns it.
+
+==================================================
+FORM VALIDATION
+==================================================
+
+Use:
+
+- React Hook Form
+- Zod
+- Shared typed schemas
+
+Create schemas for:
+
+- Login
+- Register
+- Forgot password
+- Reset password
+- Profile
+- Change password
+- Child
+- Pair device
+- Geofence
+- Emergency contact
+- Guardian invite
+- Alert acknowledgment
+- Alert resolution
+- Device configuration
+- Notification preferences
+- Delete account
+
+Bangladesh phone support:
+
+- 01XXXXXXXXX
+- +8801XXXXXXXXX
+
+Normalize for API submission.
+
+Display errors beside the relevant field.
+
+Move focus to the first invalid field where practical.
+
+==================================================
+LOADING, EMPTY, AND ERROR STATES
+==================================================
+
+Every data screen must implement:
+
+Loading:
+- Skeleton components
+
+Empty:
+- Helpful explanation
+- Relevant action
+
+Error:
+- Friendly message
+- Retry button
+- Technical request ID in a collapsible support section where returned
+
+Offline:
+- Cached data
+- Stale-data label
+- Retry when online
+
+Unauthorized:
+- Session refresh
+- Login redirect if needed
+
+Forbidden:
+- Permission-specific message
+
+Not found:
+- Resource unavailable
+- Navigate back safely
+
+Do not use generic “Something went wrong” for every failure.
+
+Map backend error codes to useful messages.
+
+Examples:
+
+INVALID_CREDENTIALS:
+“Email or password is incorrect.”
+
+DEVICE_NOT_PAIRED:
+“This wearable is not currently paired.”
+
+INVALID_DEVICE_SIGNATURE:
+Never expose this device-side security error in the guardian app unless relevant.
+
+ACCESS_DENIED:
+“You do not have permission to perform this action.”
+
+DUPLICATE_RESOURCE:
+“This information is already registered.”
+
+RATE_LIMIT_EXCEEDED:
+“Too many attempts. Please wait and try again.”
+
+==================================================
+ACCESSIBILITY
+==================================================
+
+Implement:
+
+- Accessibility labels
+- Accessibility hints
+- Screen-reader-friendly status descriptions
+- Dynamic font support
+- Sufficient contrast
+- Minimum touch target sizes
+- Text alternatives for icons
+- Non-color-only status communication
+- Logical focus order
+- Reduced-motion consideration
+- Accessible charts with textual summaries
+
+Example safety status accessibility label:
+
+“Safety status emergency. Immediate guardian response is recommended.”
+
+==================================================
+LOCALIZATION
+==================================================
+
+Prepare the application for:
+
+- English
+- Bangla
+
+English can be fully implemented first.
+
+Create translation architecture:
+
+src/localization/
+  en.ts
+  bn.ts
+  index.ts
+
+Do not scatter user-facing strings throughout components.
+
+Allow language selection from Profile.
+
+Use locale-aware:
+
+- Dates
+- Times
+- Numbers
+
+Do not automatically translate backend technical codes.
+
+Map codes to localized messages.
+
+==================================================
+DATE, TIME, AND TIME ZONES
+==================================================
+
+- Backend dates are UTC.
+- Parse ISO-8601 timestamps.
+- Display in guardian’s configured time zone.
+- Show relative time:
+  “2 minutes ago”
+- Also provide exact timestamp in detail screens.
+- Handle invalid timestamps safely.
+- Do not rely on device locale for geofence schedule meaning if a configured time zone exists.
+
+==================================================
+PRIVACY
+==================================================
+
+Treat as sensitive:
+
+- Child identity
+- Child photo
+- Exact location
+- Route history
+- Heart rate
+- Temperature
+- School information
+- Medical notes
+- Guardian phone
+- Emergency contacts
+
+Rules:
+
+1. Do not log exact coordinates.
+2. Do not log authentication tokens.
+3. Do not store sensitive child data in AsyncStorage.
+4. Clear query caches on logout.
+5. Blur or hide sensitive screens in the app switcher if practical through Expo-compatible configuration.
+6. Avoid including sensitive details in push-notification bodies by default.
+7. Use generic notification previews where privacy mode is enabled.
+
+Example privacy notification:
+
+“SafeChild AI detected an important safety event. Open the app for details.”
+
+Provide a setting:
+
+Show child name in notification preview:
+- On
+- Off
+
+Do not claim legal or regulatory compliance unless verified.
+
+==================================================
+SECURITY
+==================================================
+
+Implement:
+
+- Secure token storage
+- Refresh-token rotation handling
+- Automatic logout on invalid refresh token
+- API request timeout
+- Sensitive log redaction
+- App-state-aware token refresh
+- Session clearing on logout
+- Query-cache clearing on logout
+- Deep-link validation
+- Protected routes
+- Backend authorization reliance
+- No hardcoded credentials
+- No raw token display
+- No secrets in source control
+- No private backend secrets in Expo public environment variables
+
+Do not use certificate pinning unless it can be maintained correctly and is explicitly configured.
+
+Document that HTTPS must be used in production.
+
+==================================================
+APP STATE HANDLING
+==================================================
+
+Use React Native AppState.
+
+When app returns to foreground:
+
+- Check connectivity.
+- Verify session if needed.
+- Refresh unread alert count.
+- Refresh dashboard.
+- Refresh current child status.
+- Process the last notification response if applicable.
+
+When app goes to background:
+
+- Stop aggressive polling.
+- Preserve drafts safely where appropriate.
+- Do not store passwords.
+- Do not keep unnecessary timers running.
+
+==================================================
+DEEP LINKS
+==================================================
+
+Configure Expo Router deep links for:
+
+- Email verification
+- Password reset
+- Alert details
+- Child safety details
+- Device details
+- Safe zones
+
+Validate IDs before navigation.
+
+Do not navigate to arbitrary routes from untrusted notification payloads.
+
+Create a safe mapping function:
+
+resolveNotificationDestination(data)
+
+Only allow predefined notification types and route patterns.
+
+==================================================
+DEMO MODE
+==================================================
+
+Create an optional demo mode because this is a university project and physical hardware may not always be online.
+
+Environment:
+
+EXPO_PUBLIC_ENABLE_MOCK_MODE=true|false
+
+Demo mode must be clearly labeled.
+
+Provide realistic sample data for:
+
+- One guardian
+- Two children
+- One safe child
+- One warning child
+- Wearable battery
+- Recent locations
+- Heart-rate data
+- Temperature data
+- Safe zones
+- Alerts
+- Timeline
+- Emergency contacts
+
+Rules:
+
+- Demo mode must not mix with production authentication.
+- Show a visible “Demo Data” badge.
+- Mock API services should match the same interfaces as real services.
+- The UI must not need rewriting when switching to the real API.
+- Do not make mock data the default in production.
+
+Optional login button:
+
+“Explore Demo”
+
+==================================================
+PERFORMANCE
+==================================================
+
+Optimize:
+
+- Avoid unnecessary rerenders.
+- Memoize expensive map and chart transformations.
+- Use FlashList for long alert and timeline lists.
+- Limit map route points.
+- Use image caching.
+- Avoid large inline objects in frequently rendered lists.
+- Cancel outdated requests.
+- Debounce search.
+- Poll only focused screens.
+- Avoid rendering every hidden tab’s heavy map simultaneously.
+
+==================================================
+ANALYTICS AND ERROR REPORTING
+==================================================
+
+Create an analytics abstraction.
+
+Do not send child location, health information, or names to analytics.
+
+Allowed event examples:
+
+- login_success
+- screen_view
+- alert_acknowledged
+- device_pairing_started
+- device_pairing_completed
+- safe_zone_created
+
+Never include:
+
+- Exact coordinates
+- Heart-rate value
+- Temperature value
+- Child name
+- Email
+- Phone
+- Token
+
+Create an error-reporting abstraction compatible with Sentry, but keep it optional.
+
+Redact sensitive context.
+
+==================================================
+TESTING
+==================================================
+
+Use:
+
+- Jest
+- React Native Testing Library
+
+Create unit tests for:
+
+- Token storage
+- API error parsing
+- Refresh queue
+- Authentication store
+- Phone normalization
+- Date formatting
+- Status mapping
+- Notification deep-link mapping
+- Geofence form validation
+- Child form validation
+- Alert filters
+- Query-key factories
+- Sensitive log redaction
+
+Create component tests for:
+
+- AppButton
+- AppInput
+- SafetyStatusBadge
+- AlertCard
+- ChildCard
+- EmptyState
+- DeviceStatusCard
+- Login form
+- Pairing form
+- Alert acknowledgment form
+
+Create integration-style tests for:
+
+- Login and session restoration
+- Expired access-token refresh
+- Failed refresh logout
+- Child dashboard loading
+- Pair device
+- Load latest location
+- Acknowledge alert
+- Update notification preferences
+- Logout and cache clearing
+
+Mock native modules correctly.
+
+==================================================
+APP CONFIGURATION
+==================================================
+
+Create:
+
+app.config.ts
+
+Configure:
+
+- App name
+- Slug
+- Scheme
+- Android package
+- iOS bundle identifier
+- Version
+- Orientation
+- Icon
+- Splash screen
+- Adaptive icon
+- Notification icon
+- Notification color
+- Plugins
+- Permissions
+- EAS project ID through environment configuration
+
+Suggested identifiers:
+
+Android:
+com.safechildai.guardian
+
+iOS:
+com.safechildai.guardian
+
+Use placeholders where ownership information is unknown.
+
+Configure plugins for:
+
+- expo-router
+- expo-secure-store
+- expo-notifications
+- expo-local-authentication
+- expo-image-picker
+- expo-location
+- react-native-maps where required
+
+Only request permissions that the guardian app genuinely uses.
+
+The guardian app does not need continuous background location permission merely to view a child’s wearable location.
+
+==================================================
+EAS CONFIGURATION
+==================================================
+
+Create:
+
+eas.json
+
+Profiles:
+
+development:
+- Development client
+- Internal distribution
+
+preview:
+- Internal testing APK or equivalent
+
+production:
+- Store-ready build configuration
+
+Create appropriate scripts:
+
+- start
+- android
+- ios
+- web if useful for limited UI review
+- lint
+- typecheck
+- test
+- test:watch
+- test:coverage
+- format
+- format:check
+- doctor
+- build:dev
+- build:preview
+- build:production
+
+Do not promise that maps, notifications, SecureStore, or all native features work fully in the web build.
+
+==================================================
+PACKAGE.JSON
+==================================================
+
+Generate a complete package.json with Expo-compatible dependencies.
+
+Do not guess incompatible package versions.
+
+Use installation commands that allow Expo to select compatible versions where necessary:
+
+npx expo install package-name
+
+Document which packages should be installed with expo install and which with npm.
+
+==================================================
+BACKEND API ENDPOINT MAP
+==================================================
+
+Implement API service support for the following endpoint groups.
+
+Authentication:
+
+POST /auth/register
+POST /auth/login
+POST /auth/refresh
+POST /auth/logout
+POST /auth/logout-all
+POST /auth/verify-email/request
+POST /auth/verify-email/confirm
+POST /auth/forgot-password
+POST /auth/reset-password
+GET /auth/me
+PATCH /auth/change-password
+
+User:
+
+GET /users/me
+PATCH /users/me
+DELETE /users/me
+GET /users/me/sessions
+DELETE /users/me/sessions/[sessionId]
+
+Children:
+
+POST /children
+GET /children
+GET /children/[childId]
+PATCH /children/[childId]
+DELETE /children/[childId]
+GET /children/[childId]/summary
+GET /children/[childId]/current-status
+
+Guardians:
+
+POST /children/[childId]/guardians
+PATCH /children/[childId]/guardians/[userId]
+DELETE /children/[childId]/guardians/[userId]
+
+Devices:
+
+GET /devices
+GET /devices/[deviceId]
+POST /devices/[deviceId]/pairing-code
+POST /devices/pair
+POST /devices/[deviceId]/unpair
+GET /devices/[deviceId]/status
+GET /devices/[deviceId]/configuration
+PATCH /devices/[deviceId]/configuration
+POST /devices/[deviceId]/commands
+GET /devices/[deviceId]/commands
+
+Telemetry and health:
+
+GET /children/[childId]/telemetry
+GET /children/[childId]/health/latest
+GET /children/[childId]/health/history
+GET /children/[childId]/health/summary
+
+Location:
+
+GET /children/[childId]/locations
+GET /children/[childId]/locations/latest
+GET /children/[childId]/locations/route
+GET /children/[childId]/locations/nearby
+
+Geofences:
+
+POST /children/[childId]/geofences
+GET /children/[childId]/geofences
+GET /children/[childId]/geofences/[geofenceId]
+PATCH /children/[childId]/geofences/[geofenceId]
+DELETE /children/[childId]/geofences/[geofenceId]
+POST /children/[childId]/geofences/[geofenceId]/activate
+POST /children/[childId]/geofences/[geofenceId]/deactivate
+GET /children/[childId]/geofence-status
+
+Safety:
+
+GET /children/[childId]/safety/latest
+GET /children/[childId]/safety/history
+GET /children/[childId]/safety/summary
+
+Alerts:
+
+GET /alerts
+GET /alerts/[alertId]
+POST /alerts/[alertId]/acknowledge
+POST /alerts/[alertId]/resolve
+POST /alerts/[alertId]/dismiss
+POST /alerts/[alertId]/escalate
+GET /alerts/[alertId]/events
+
+Dashboard:
+
+GET /dashboard
+GET /dashboard/summary
+GET /dashboard/map
+GET /dashboard/recent-activity
+
+Timeline:
+
+GET /children/[childId]/timeline
+
+Emergency contacts:
+
+POST /children/[childId]/emergency-contacts
+GET /children/[childId]/emergency-contacts
+PATCH /children/[childId]/emergency-contacts/[contactId]
+DELETE /children/[childId]/emergency-contacts/[contactId]
+POST /children/[childId]/emergency-contacts/reorder
+
+Notifications:
+
+POST /notifications/register-device
+GET /notifications
+GET /notifications/unread-count
+POST /notifications/[notificationId]/read
+POST /notifications/read-all
+DELETE /notifications/[notificationId]
+GET /notification-preferences
+PATCH /notification-preferences
+
+Health check:
+
+GET /health
+
+==================================================
+TYPE DEFINITIONS
+==================================================
+
+Create complete types for:
+
+User
+UserRole
+UserStatus
+UserSession
+Child
+ChildSummary
+GuardianAccess
+GuardianPermissions
+Device
+DeviceStatus
+DeviceConfiguration
+DeviceCommand
+DeviceCommandStatus
+Telemetry
+HeartRateReading
+TemperatureReading
+LocationPoint
+LocationHistory
+RouteData
+Geofence
+GeofenceSchedule
+GeofenceState
+SafetyAssessment
+SafetyStatus
+Alert
+AlertType
+AlertSeverity
+AlertStatus
+AlertEvent
+TimelineEvent
+EmergencyContact
+NotificationRecord
+NotificationPreferences
+DashboardData
+DashboardSummary
+ApiError
+Pagination
+AuthTokens
+
+Do not use any.
+
+Use unknown for untrusted values and validate them.
+
+Create API DTO types separately from view-model types where transformation is needed.
+
+==================================================
+MOCK DATA AND STORY STATES
+==================================================
+
+Create representative states for development:
+
+Child 1:
+- Name: Ayan
+- Status: SAFE
+- Safety score: 92
+- Heart rate: 88 bpm
+- Temperature: 36.8°C
+- Battery: 74%
+- Device online
+- Inside Home safe zone
+
+Child 2:
+- Name: Zara
+- Status: WARNING
+- Safety score: 68
+- Heart rate: 115 bpm
+- Temperature: 37.4°C
+- Battery: 18%
+- Device online
+- Outside School safe zone
+
+Critical example:
+
+- SOS pressed
+- Latest location available
+- Critical severity
+- Open status
+
+Offline example:
+
+- Device last seen 14 minutes ago
+- Battery last known 8%
+- Open device-offline alert
+
+Use these states to verify visual hierarchy.
+
+==================================================
+REQUIRED SCREENS CHECKLIST
+==================================================
+
+Create all these screens:
+
+PUBLIC
+
+[ ] Splash
+[ ] Welcome
+[ ] Login
+[ ] Register
+[ ] Forgot Password
+[ ] Reset Password
+[ ] Verify Email
+
+ONBOARDING
+
+[ ] Guardian Profile
+[ ] Add First Child
+[ ] Pair Device
+[ ] Notification Permission
+[ ] Completion
+
+MAIN
+
+[ ] Home Dashboard
+[ ] Multi-Child Map
+[ ] Alerts List
+[ ] Combined Timeline
+[ ] Profile
+
+CHILD
+
+[ ] Children List
+[ ] Add Child
+[ ] Child Overview
+[ ] Edit Child
+[ ] Live Location
+[ ] Route History
+[ ] Health
+[ ] AI Safety
+[ ] Child Timeline
+[ ] Safe Zones
+[ ] Create Safe Zone
+[ ] Edit Safe Zone
+[ ] Emergency Contacts
+[ ] Add/Edit Emergency Contact
+[ ] Co-Guardians
+[ ] Device Details
+
+ALERTS
+
+[ ] Alert Details
+[ ] Emergency Alert Presentation
+[ ] Acknowledge Alert
+[ ] Resolve Alert
+[ ] Escalate Alert
+
+DEVICES
+
+[ ] Devices List
+[ ] Pair Device
+[ ] Device Details
+[ ] Device Settings
+[ ] Device Commands
+
+NOTIFICATIONS
+
+[ ] Notification Center
+[ ] Notification Preferences
+
+ACCOUNT
+
+[ ] Edit Profile
+[ ] Security
+[ ] Active Sessions
+[ ] Change Password
+[ ] Delete Account
+[ ] Theme and Language
+[ ] About
+[ ] Privacy
+[ ] Help
+
+SYSTEM STATES
+
+[ ] No Internet
+[ ] Maintenance
+[ ] Account Suspended
+[ ] Empty Dashboard
+[ ] No Paired Device
+[ ] No Location Data
+[ ] No Alerts
+[ ] Backend Unavailable
+[ ] Session Expired
+[ ] Permission Denied
+
+==================================================
+README
+==================================================
+
+Create a complete README with:
+
+1. Project overview
+2. Mobile-app purpose
+3. Wearable-to-backend-to-app architecture
+4. Technology stack
+5. Folder structure
+6. Installation
+7. Environment configuration
+8. Backend configuration
+9. Running with Expo
+10. Creating a development build
+11. Android setup
+12. iOS setup
+13. Push-notification setup
+14. Maps setup
+15. SecureStore usage
+16. Authentication flow
+17. Refresh-token flow
+18. Deep-link setup
+19. Demo mode
+20. Running tests
+21. EAS builds
+22. Production checklist
+23. Privacy considerations
+24. Security considerations
+25. Known limitations
+26. Troubleshooting
+
+Include commands.
+
+Do not include secret credentials.
+
+==================================================
+IMPLEMENTATION PHASES
+==================================================
+
+Generate the app in phases to avoid broken files and inconsistent architecture.
+
+PHASE 1 — Architecture
+
+Output only:
+
+1. Architecture overview
+2. Complete directory tree
+3. Navigation map
+4. State-management plan
+5. API-client design
+6. Authentication design
+7. Push-notification design
+8. Design-system summary
+9. Screen inventory
+10. Dependency list
+
+Do not generate implementation code yet.
+
+PHASE 2 — Foundation
+
+Generate:
+
+- package.json
+- app.config.ts
+- eas.json
+- tsconfig.json
+- ESLint
+- Prettier
+- environment validation
+- root layout
+- providers
+- theme
+- base components
+- error types
+- utility functions
+
+PHASE 3 — Authentication
+
+Generate:
+
+- SecureStore token service
+- Auth store
+- API client
+- Refresh queue
+- Public routes
+- Login
+- Register
+- Forgot/reset password
+- Email verification
+- Protected route guards
+- Session restoration
+
+PHASE 4 — Main Navigation and Dashboard
+
+Generate:
+
+- Main tab layout
+- Home dashboard
+- Child selector
+- Summary cards
+- Recent alerts
+- Recent timeline
+- Query keys
+- Dashboard API integration
+
+PHASE 5 — Children
+
+Generate:
+
+- Children APIs
+- Children list
+- Create child
+- Child overview
+- Edit child
+- Child validation
+- Co-guardian permissions
+
+PHASE 6 — Location and Maps
+
+Generate:
+
+- Latest-location screen
+- Multi-child map
+- Route history
+- Safe-zone overlays
+- Map components
+- Polling behavior
+- Location privacy protections
+
+PHASE 7 — Health and AI Safety
+
+Generate:
+
+- Health latest/history/summary
+- Charts
+- AI safety screen
+- Status history
+- Contributing factors
+- Safety disclaimers
+
+PHASE 8 — Alerts and Emergency Flow
+
+Generate:
+
+- Alert list
+- Filters
+- Alert details
+- Acknowledge
+- Resolve
+- Dismiss
+- Escalate
+- Emergency presentation
+- Alert event history
+
+PHASE 9 — Safe Zones
+
+Generate:
+
+- Safe-zone list
+- Create/edit form
+- Map radius editor
+- Schedule editor
+- Activate/deactivate/delete
+- Current geofence state
+
+PHASE 10 — Devices
+
+Generate:
+
+- Device list
+- Pairing
+- Device details
+- Configuration
+- Commands
+- Unpairing
+
+PHASE 11 — Timeline, Contacts, Notifications
+
+Generate:
+
+- Timeline
+- Emergency contacts
+- Notification center
+- Notification preferences
+- Expo notification registration
+- Notification listeners
+- Deep links
+
+PHASE 12 — Profile and Security
+
+Generate:
+
+- Profile
+- Edit profile
+- Change password
+- Sessions
+- Biometric lock
+- Logout
+- Logout all
+- Delete account
+- Theme
+- Language
+- About/privacy/help
+
+PHASE 13 — Offline and Demo Mode
+
+Generate:
+
+- NetInfo provider
+- Offline banner
+- Cached-data indicators
+- Retry behavior
+- Mock API adapter
+- Demo data
+- Demo entry flow
+
+PHASE 14 — Testing and Documentation
+
+Generate:
+
+- Unit tests
+- Component tests
+- Integration tests
+- README
+- Setup instructions
+- EAS instructions
+- Production checklist
+
+==================================================
+CODE GENERATION RULES
+==================================================
+
+For every generated file:
+
+1. Print the exact file path.
+2. Print the complete file content.
+3. Include all imports.
+4. Do not use “same as above.”
+5. Do not leave core functionality as TODO.
+6. Do not output pseudocode for required functionality.
+7. Keep files reasonably sized.
+8. Keep route names consistent.
+9. Keep API types consistent.
+10. Keep environment names consistent.
+11. Do not use deprecated APIs.
+12. Do not use any.
+13. Ensure imports resolve.
+14. Ensure TypeScript compiles.
+15. Ensure Expo Router routes are valid.
+16. Ensure native packages are Expo-compatible.
+17. Explain unavoidable platform limitations honestly.
+18. Do not fabricate a backend endpoint that is not in the endpoint map without clearly identifying it as a required backend addition.
+
+When an expected backend feature is missing, create an adapter interface and document the required backend endpoint rather than pretending the integration exists.
+
+==================================================
+SELF-REVIEW
+==================================================
+
+At the end of every phase, verify:
+
+- TypeScript types are consistent.
+- Expo Router paths are correct.
+- Imports resolve.
+- No circular dependencies exist.
+- No sensitive values are logged.
+- No tokens are stored in AsyncStorage.
+- Authentication restoration works.
+- Refresh-token rotation is handled.
+- Failed refresh logs out safely.
+- TanStack Query owns server state.
+- Zustand is not duplicating server state.
+- Critical mutations are not falsely optimistic.
+- Offline states are implemented.
+- Accessibility is implemented.
+- Dark mode works.
+- Screens support small displays.
+- Push navigation is validated.
+- Child location is not leaked.
+- Charts include textual summaries.
+- Safety status does not claim medical diagnosis.
+- Expo development-build requirements are documented.
+- Android and iOS configuration are included.
+- The application can switch between mock and real APIs.
+- Production mock mode is disabled.
+- Tests cover critical flows.
+
+Before moving to the next phase, list any assumptions or backend mismatches.
+
+Begin with PHASE 1 only.

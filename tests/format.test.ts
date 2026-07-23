@@ -1,0 +1,1 @@
+import {describe,expect,it} from 'vitest'; import {maskDeviceId} from '../src/utils/format'; describe('maskDeviceId',()=>it('masks long identifiers',()=>expect(maskDeviceId('ABCDEFGH1234')).toBe('ABCD••••1234')));

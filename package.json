@@ -1,0 +1,63 @@
+{
+  "name": "safechild-ai-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@hookform/resolvers": "^5.2.2",
+    "@react-native-community/netinfo": "^11.4.1",
+    "@shopify/flash-list": "^2.2.0",
+    "@tanstack/react-query": "^5.90.0",
+    "axios": "^1.13.0",
+    "date-fns": "^4.1.0",
+    "expo": "~57.0.0",
+    "expo-constants": "latest",
+    "expo-device": "latest",
+    "expo-file-system": "latest",
+    "expo-haptics": "latest",
+    "expo-image-picker": "latest",
+    "expo-linking": "latest",
+    "expo-local-authentication": "latest",
+    "expo-location": "latest",
+    "expo-notifications": "latest",
+    "expo-router": "~57.0.6",
+    "expo-secure-store": "latest",
+    "expo-splash-screen": "latest",
+    "expo-status-bar": "latest",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-hook-form": "^7.66.0",
+    "react-native": "0.86.0",
+    "react-native-maps": "^1.27.0",
+    "react-native-safe-area-context": "^5.6.0",
+    "react-native-screens": "^4.18.0",
+    "react-native-svg": "^15.14.0",
+    "react-native-web": "^0.21.2",
+    "zod": "^4.1.0",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "@typescript-eslint/eslint-plugin": "^8.46.0",
+    "@typescript-eslint/parser": "^8.46.0",
+    "eslint": "^9.38.0",
+    "eslint-config-expo": "~57.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "~5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

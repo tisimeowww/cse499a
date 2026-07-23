@@ -1,0 +1,1 @@
+import {api,getData} from './client'; import type {Dashboard} from '@/types/domain'; export const dashboardApi={get:()=>getData<Dashboard>(api.get('/dashboard'))};
